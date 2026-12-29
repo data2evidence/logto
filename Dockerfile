@@ -49,11 +49,14 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   rm -rf node_modules packages/**/node_modules && NODE_ENV=production pnpm i
 
 # Note: D2E connectors build and link
+# --legacy-peer-deps: npm 10 crashes ("edgesOut") resolving vitest 4's peer dependencies.
 RUN set -eux; \
   for c in connector-alp-azuread connector-alp-entra-external-id connector-physionet-oidc; do \
   cp -r "/etc/d2e/services/alp-logto/$c" "/etc/logto/packages/connectors/$c"; \
   cd "/etc/logto/packages/connectors/$c"; \
   npm i && npm run build; \
+  npm i --legacy-peer-deps; \
+  npm run build; \
   done
 WORKDIR /etc/logto/
 RUN pnpm cli connector link $ADDITIONAL_CONNECTOR_ARGS -p .
